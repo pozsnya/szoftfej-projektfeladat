@@ -1,0 +1,70 @@
+<main class="page">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Szoftverfejlesztés-projektfeladat</p>
+      <h1>Recepteskönyv</h1>
+    </div>
+  </section>
+
+  <section class="toolbar">
+    <input
+      type="text"
+      [(ngModel)]="searchText"
+      placeholder="Keresés hozzávaló alapján, pl. paradicsom"
+      (keyup.enter)="loadRecipes()"
+    />
+    <button type="button" (click)="loadRecipes()">Keresés</button>
+    <button type="button" class="secondary" (click)="showOnlyFavorites = !showOnlyFavorites">
+      {{ showOnlyFavorites ? 'Összes recept' : 'Kedvencek' }}
+    </button>
+  </section>
+
+  <p *ngIf="errorMessage" class="message error">{{ errorMessage }}</p>
+  <p *ngIf="loading" class="message">Betöltés...</p>
+
+  <section class="recipe-list">
+    <article
+      *ngFor="let recipe of visibleRecipes"
+      class="recipe-item"
+      [class.open]="openRecipeId === recipe.id"
+    >
+      <button type="button" class="recipe-summary" (click)="toggleRecipe(recipe.id)">
+        <span class="summary-main">
+          <strong>{{ recipe.title }}</strong>
+          <small>{{ recipe.category }} · {{ recipe.time_minutes }} perc</small>
+        </span>
+
+        <span class="summary-actions">
+          <span class="arrow">{{ openRecipeId === recipe.id ? '−' : '+' }}</span>
+        </span>
+      </button>
+
+      <div class="recipe-details" *ngIf="openRecipeId === recipe.id">
+        <div class="details-grid">
+          <section>
+            <h2>Hozzávalók</h2>
+            <ul class="ingredients">
+              <li *ngFor="let ingredient of recipe.ingredients">
+                <span>{{ ingredient.name }}</span>
+                <strong>{{ ingredient.amount }}</strong>
+              </li>
+            </ul>
+          </section>
+
+          <section>
+            <h2>Elkészítés</h2>
+            <ol>
+              <li *ngFor="let step of recipe.steps">{{ step }}</li>
+            </ol>
+
+            <button type="button" class="favorite-button" (click)="toggleFavorite(recipe, $event)">
+              {{ isFavorite(recipe.id) ? 'Kedvenc törlése' : 'Kedvenc mentése' }}
+            </button>
+          </section>
+        </div>
+      </div>
+    </article>
+
+    <p *ngIf="visibleRecipes.length === 0 && !loading" class="empty">Nincs találat.</p>
+  </section>
+</main>
